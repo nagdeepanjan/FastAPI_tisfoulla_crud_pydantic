@@ -12,8 +12,12 @@ class TaskCreate(BaseModel):
 
 #todo list app
 tasks=[]
-
+next_id = 1
 @app.post('/task')
 def create_task(task: TaskCreate):
-    tasks.append(task)
-    return task
+    global next_id
+
+    new_task = {**task.model_dump(), "id": next_id}
+    tasks.append(new_task)
+    next_id +=1
+    return new_task
