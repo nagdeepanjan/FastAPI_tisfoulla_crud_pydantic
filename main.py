@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Body
+from fastapi import FastAPI, Body, HTTPException, status
 from pydantic import BaseModel, Field
 from typing import Optional, Literal
 app = FastAPI()
@@ -13,7 +13,7 @@ class TaskCreate(BaseModel):
 # Response Model
 class TaskOutput(BaseModel):
     id: int
-    title: str
+    title: Optional[str]
     description: str
     completed: bool
     priority: str
@@ -29,7 +29,10 @@ def read_task(task_id: int):
     for task in tasks:
         if task["id"] == task_id:
             return task
-    return {"error": "Task not found"}
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
+    # OR  return JSONResponse(status_code=status.HTTP_404_NOT_FOUND, content={"detail": "Task not found"})
+
+
 
 # QUERY parameters
 @app.get("/tasks")
@@ -42,7 +45,7 @@ def list_tasks(completed: Optional[bool] = None, priority: Optional[str] = None)
     return result
 
 # POST
-@app.post('/task', response_model=TaskOutput)
+@app.post('/task', response_model=TaskOutput, status_code=status.HTTP_201_CREATED)
 def create_task(task: TaskCreate):
     global next_id
     new_task = {**task.model_dump(), "id": next_id, "private_notes":"This is a private note"}
@@ -57,4 +60,11 @@ def update_task(task_id: int, task: TaskCreate):
         if t["id"] == task_id:
             t.update(task.model_dump())
         return t
-    return {"error": "not found"}
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
+
+@app.delete("/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_task(task_id: int):
+    for t in tasks:
+        if t["id"] == task_id:
+            tasks.remove(t)
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
