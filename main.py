@@ -13,6 +13,18 @@ class TaskCreate(BaseModel):
 #todo list app
 tasks=[]
 next_id = 1
+
+# DEMO path parameters
+@app.get("/tasks/{task_id}")
+def read_task(task_id: int):
+    for task in tasks:
+        if task["id"] == task_id:
+            return task
+    return {"error": "Task not found"}
+
+# DEMO query parameters
+
+
 @app.post('/task')
 def create_task(task: TaskCreate):
     global next_id
