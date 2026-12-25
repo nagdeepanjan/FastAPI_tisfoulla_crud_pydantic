@@ -14,7 +14,7 @@ class TaskCreate(BaseModel):
 tasks=[]
 next_id = 1
 
-# DEMO path parameters
+# PATH parameters
 @app.get("/tasks/{task_id}")
 def read_task(task_id: int):
     for task in tasks:
@@ -22,14 +22,30 @@ def read_task(task_id: int):
             return task
     return {"error": "Task not found"}
 
-# DEMO query parameters
+# QUERY parameters
+@app.get("/tasks")
+def list_tasks(completed: Optional[bool] = None, priority: Optional[str] = None):
+    result = tasks
+    if completed is not None:
+        result =[t for t in result if t["completed"] == completed]
+    if priority is not None:
+        result =[t for t in result if t["priority"] == priority]
+    return result
 
-
+# POST
 @app.post('/task')
 def create_task(task: TaskCreate):
     global next_id
-
     new_task = {**task.model_dump(), "id": next_id}
     tasks.append(new_task)
     next_id +=1
     return new_task
+
+
+@app.put("/tasks/{task_id}")
+def update_task(task_id: int, task: TaskCreate):
+    for t in tasks:
+        if t["id"] == task_id:
+            t.update(task.model_dump())
+        return t
+    return {"error": "not found"}
